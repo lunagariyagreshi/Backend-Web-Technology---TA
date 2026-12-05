@@ -1,0 +1,37 @@
+=> Route groups : 
+
+- In Next.js, a route group is a folder enclosed in parentheses.
+
+Example :
+app/
+└── (auth)/
+    ├── login/
+    │   └── page.jsx
+    └── register/
+        └── page.jsx
+
+The URLs will be:
+- /login
+- /register
+
+The (auth) folder is not included in the URL.
+
+Route groups help us organize related pages and apply different layouts without changing the URL.
+
+=> Dynamic routes :
+
+- Dynamic routes allow us to create pages using changing URL values.
+
+Example :
+
+app/
+└── student/
+    └── [id]/
+        └── page.jsx
+
+Here, [id] is a dynamic folder.
+
+-If the user opens: /student/101
+Then the page receives id = 101.
+
+-In Next.js 15 and later, including Next.js 16, params is asynchronous, so we use await params.

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<script>
+    function display(name, callback)
+    {
+        document.write("Hello " + name + "<br>");
+
+        callback();
+    }
+
+    function message()
+    {
+        document.write("Welcome to JavaScript");
+    }
+
+    display("Greshi", message);
+</script>
+
+</body>
+</html>

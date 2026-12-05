@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<script>
+    function display(a, ...numbers)
+    {
+        document.write("Received Arguments: ");
+
+        document.write(a + " <br/>");
+
+        for(let num of numbers)
+        {
+            document.write(num + " ");
+        }
+    }
+
+    display(10, 20, 30, 40, 50);
+</script>
+
+</body>
+</html>

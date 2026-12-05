@@ -1,0 +1,57 @@
+
+# to create a new project : 
+=> npx @nestjs/cli new .
+- select npm
+- enter Yes
+- select CJS(CommonJS) [with Jest]
+
+# install dependency
+=> npm install
+npm install @nestjs/common
+
+# it creates a controller
+=> npx nest g controller [controller_name]
+
+# to run the project
+=> npm run start:dev
+
+# Generate a service
+=> npx nest generate service [service_name]
+            or
+   npx nest g s [service_name]
+
+# Generate a module
+=> nest generate module [module_name]
+            or
+    nest g mo [module_name]
+
+
+
+- @Controller() → Handles requests.
+- @Injectable() → Defines injectable services.
+- @Module() → Organizes the application
+-------------------------------------------------------------------------------------------------
+
+name
+Example : 
+
+nest g service student
+- This creates student/student.service.ts
+
+- service class is defined by adding @Injectable decorater about that class.
+
+example : student.service.ts
+
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class StudentService {
+
+    findAll() {
+        return 'Hello world';
+    }
+
+    findOne(id: number) {
+        return 'Hello world';
+    }
+}

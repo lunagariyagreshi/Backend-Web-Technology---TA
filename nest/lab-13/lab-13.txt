@@ -1,0 +1,42 @@
+## steps to install nestjs: 
+
+# to create a new project : 
+=> npx @nestjs/cli new .
+- select npm
+- enter Yes
+- select CJS(CommonJS) [with Jest]
+
+# install dependency
+=> npm install
+npm install @nestjs/common
+
+# it creates a controller
+=> npx nest g controller [controller_name]
+
+# to run the project
+=> npm run start:dev
+
+=> runs on http://localhost:3000
+
+----------------------------------------------------------------------------------------------------------
+
+Example:
+npx nest g controller student
+
+- This creates `src/student/student.controller.ts` and automatically 
+registers `StudentController` inside `src/app.module.ts`.
+
+- Upadate student.controller.ts file with like this : 
+import { Controller, Get } from '@nestjs/common';
+
+@Controller('student')
+export class StudentController {
+  
+  @Get('hello')
+  helloWorld(): string {
+    return 'hello world';
+  }
+}
+
+- here you don't pass any path in @Get() then it will map to /student URL
+ and if you write like this @Get('hello') then it will map to /student/hello URL.

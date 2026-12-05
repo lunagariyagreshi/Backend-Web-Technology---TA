@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<h2>Form Validation</h2>
+
+<form onsubmit="return validate()">
+
+    Name:
+    <input type="text" id="name">
+    <br><br>
+
+    Mobile:
+    <input type="text" id="mobile">
+    <br><br>
+
+    <button type="submit">Submit</button>
+
+</form>
+
+<script>
+    function validate()
+    {
+        let name = document.getElementById("name").value;
+        let mobile = document.getElementById("mobile").value;
+
+        let nameRegex = /^[A-Za-z ]+$/;
+        let mobileRegex = /^[0-9]{10}$/;
+
+        if(name == "")
+        {
+            alert("Please enter your name");
+            return false;
+        }
+
+        if(!nameRegex.test(name))
+        {
+            alert("Enter a valid name");
+            return false;
+        }
+
+        if(!mobileRegex.test(mobile))
+        {
+            alert("Enter a valid 10 digit mobile number");
+            return false;
+        }
+
+        alert("Form Submitted Successfully");
+        return true;
+    }
+</script>
+
+</body>
+</html>

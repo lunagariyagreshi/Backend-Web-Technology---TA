@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<script>
+    let numbers = [10, 20, 30, 40, 50];
+
+    // forEach()
+    document.write("Using forEach():<br>");
+
+    numbers.forEach(function(num)
+    {
+        document.write(num + "<br>");
+    });
+
+    // map()
+    document.write("<br>Using map():<br>");
+
+    let result = numbers.map(function(num)
+    {
+        return num * 2;
+    });
+
+    document.write(result);
+</script>
+
+</body>
+</html>

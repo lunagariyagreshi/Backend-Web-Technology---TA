@@ -1,0 +1,54 @@
+The Child Process Module allows Node.js to create and manage new processes.
+
+Since Node.js is single-threaded, CPU-intensive tasks can block the event loop. The child_process module helps by running tasks in separate processes.
+
+1. exec()
+Used to execute shell commands.
+
+const { exec } = require('child_process');
+exec('dir', (error, stdout, stderr) => {
+    if(error)
+    {
+        console.log(error);
+        return;
+    }
+    console.log(stdout);
+});
+
+2. spawn()
+Used for large outputs.
+
+const { spawn } = require('child_process');
+const child = spawn('node', ['test.js']);
+child.stdout.on('data', (data) => {
+    console.log(data.toString());
+});
+
+3. fork()
+Used specifically to create another Node.js process.
+
+child.js
+process.on('message', (msg) => {
+    console.log(msg);
+    process.send("Hello Parent");
+});
+
+parent.js
+const { fork } = require('child_process');
+const child = fork('child.js');
+child.send("Hello Child");
+child.on('message', (msg) => {
+    console.log(msg);
+});
+
+4. execFile()
+Runs executable files directly.
+
+const { execFile } = require('child_process');
+execFile('node', ['test.js'], (error, stdout) => {
+    console.log(stdout);
+});
+
+Child Process Module in Node.js is used to create and manage separate processes from the main Node.js process. It 
+helps execute CPU-intensive tasks, shell commands, and parallel operations without blocking the event loop. The 
+main methods are exec(), spawn(), fork(), and execFile(). Among them, fork() is used specifically for creating Node.js child processes with built-in communication between parent and child processes.

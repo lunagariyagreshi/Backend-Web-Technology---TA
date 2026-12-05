@@ -1,0 +1,23 @@
+The Event Module allows Node.js to create, emit, and handle events.
+
+Node.js is built on an event-driven architecture, meaning many operations happen when an event occurs.
+
+Examples:
+User clicks button      → Event
+File upload completed   → Event
+Database connected      → Event
+Request received        → Event
+
+Node.js uses the EventEmitter class to manage events.
+
+
+const EventEmitter = require("events");
+const emitter = new EventEmitter();
+
+Register Event Listener
+event.on('greet', callback);
+"When the greet event occurs, run this callback."
+
+Emit Event
+event.emit('greet');
+This triggers the event.

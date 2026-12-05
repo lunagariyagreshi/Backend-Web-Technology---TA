@@ -1,0 +1,258 @@
+1.	Setup a NextJS project using ""npx create-next-app@latest"" command.
+
+=> open vs code terminal and run : 
+
+    node -v
+    npm -v
+
+=> create a nextjs application : 
+
+    npx create-next-app@latest my-next-app
+
+=> next steps : 
+
+Question	                                        Suggested Answer
+Would you like to use TypeScript?	                    Yes
+Which linter would you like to use?	                    ESLint
+Would you like to use React Compiler?	                No
+Would you like to use Tailwind CSS?	                    Yes
+Would you like your code inside a src/ directory?	    No
+Would you like to use App Router?	                    Yes
+Would you like to customize the import alias?	        No
+
+=> navigate into project
+
+cd my-next-app
+
+=> start server
+
+npm run dev => http://localhost:3000
+
+
+2.	Explore Default Project Structure for NextJS created with create-next-app script.
+
+my-next-app/
+│
+├── app/
+│   ├── favicon.ico
+│   ├── globals.css
+│   ├── layout.tsx
+│   └── page.tsx
+│
+├── node_modules/
+│
+├── public/
+│
+├── .gitignore
+├── eslint.config.mjs
+├── next.config.ts
+├── package.json
+├── package-lock.json
+├── postcss.config.mjs
+├── README.md
+└── tsconfig.json
+
+File / Folder	        Purpose
+app/	                Contains application pages, layouts and routing files.
+app/page.tsx	        Defines the homepage of the application.
+app/layout.tsx	        Defines the common layout shared across pages.
+app/globals.css	        Contains global CSS styles.
+app/favicon.ico	        Defines the website favicon.
+public/	                Stores static assets such as images and icons.
+node_modules/	        Contains installed npm packages and dependencies.
+package.json	        Contains project information, dependencies and scripts.
+package-lock.json	    Locks dependency versions for consistent installations.
+next.config.ts	        Contains Next.js configuration.
+tsconfig.json	        Contains TypeScript configuration.
+eslint.config.mjs	    Contains ESLint configuration.
+postcss.config.mjs	    Contains PostCSS configuration.
+.gitignore	            Specifies files and folders Git should ignore.
+README.md	            Contains project documentation.
+
+
+3.	Update first page.tsx file to display ""Hello World from Next Application"".
+=> open this file : 
+my-next-app/app/page.tsx
+
+
+=> write this code :
+
+export default function Home() {
+  return (
+    <h1>Hello World from Next Application</h1>
+  );
+}
+
+4.	Write a detailed note on project structure of a NextJS application.
+
+Next.js is an open-source React framework used to build modern web applications.
+
+It provides additional features on top of React, such as:
+1. File-based routing.
+2. Server-side rendering (SSR).
+3. Static site generation (SSG).
+4. API routes and route handlers.
+5. Image optimization.
+6. Automatic code splitting.
+7. Server Components and Client Components.
+Next.js helps developers build fast, scalable and SEO-friendly web applications.
+4.1 Important folders
+1. app/ folder
+- It is the main folder used by the App Router.
+- It contains pages, layouts, loading screens, error screens and route handlers.
+- Folder names define URL segments.
+Example:
+app/
+├── page.tsx
+├── about/
+│   └── page.tsx
+└── contact/
+    └── page.tsx
+
+
+Routes generated:
+File	URL
+app/page.tsx	/
+app/about/page.tsx	/about
+app/contact/page.tsx	/contact
+
+2. public/ folder
+- Stores static files such as images, icons, logos and fonts.
+- Files can be accessed directly through their URL.
+- No import statement is required for public assets.
+Example:
+public/
+├── logo.png
+└── image.jpg
+
+
+Access the image:
+<img src="/logo.png" alt="Logo" />
+
+
+3. node_modules/ folder
+- Contains all installed packages and dependencies.
+- Created automatically when npm installs project dependencies.
+- Usually not uploaded to GitHub because it can be regenerated using npm install.
+4.2 Important files inside the app/ folder
+File	Description
+page.tsx	Displays the UI of a particular route.
+layout.tsx	Provides a shared layout for multiple pages.
+globals.css	Defines global styles for the application.
+loading.tsx	Displays a loading UI while a route is loading.
+error.tsx	Handles errors in a route segment.
+not-found.tsx	Displays a custom 404 page.
+route.ts	Defines API endpoints using route handlers.
+
+4.3 Important root configuration files
+1. package.json
+
+Contains project metadata, dependencies and scripts.
+
+Example:
+{
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  }
+}
+
+
+Important commands:
+Command	Purpose
+npm run dev	Starts development server.
+npm run build	Creates production build.
+npm run start	Starts production server.
+npm install	Installs project dependencies.
+
+2. next.config.ts
+- Contains Next.js configuration.
+- Used to customize application behavior.
+- Supports settings such as image domains, redirects and other framework options.
+3. tsconfig.json
+- Contains TypeScript compiler settings.
+- Defines how TypeScript code should be checked and compiled.
+- Supports path aliases and strict type checking.
+4. package-lock.json
+- Maintains exact dependency versions.
+- Helps ensure consistent installations across different systems.
+5. .gitignore
+- Specifies files and folders that Git should not track.
+- Commonly ignores node_modules, .next and environment files.
+4.4 Understanding page.tsx and layout.tsx
+These are two important files in the Next.js App Router.
+
+page.tsx:
+- Defines the actual content of a route.
+- Each route can have its own page.
+- It is required to make a route publicly accessible.
+Example:
+export default function About() {
+  return <h1>About Us</h1>;
+}
+
+
+layout.tsx:
+- Defines a common structure shared between multiple pages.
+- Can contain navigation bars, headers and footers.
+- Uses the children prop to display the current page.
+Example:
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="en">
+      <body>
+        <header>My Website</header>
+
+        {children}
+
+        <footer>Copyright 2026</footer>
+      </body>
+    </html>
+  );
+}
+
+
+4.5 Additional Next.js concepts
+
+Concept	            Meaning
+
+File-based Routing	Routes are automatically created based on folder and file names.
+Server Component	A component rendered on the server by default in the App Router.
+Client Component	A component that uses browser-side interactivity, state or event handlers.
+SSR	                Server-Side Rendering; HTML is generated on the server for a request.
+SSG	                4Static Site Generation; pages are generated during the build process.
+API Route Handler	Allows developers to create backend API endpoints using route.ts.
+
+
+Viva Questions and Answers :
+
+1. What is Next.js?
+Next.js is a React framework used to build full-stack web applications with features such as routing, server-side rendering and static generation.
+
+2. Which command is used to create a Next.js project?
+npx create-next-app@latest my-next-app
+
+
+3. What is the purpose of page.tsx?
+It defines the UI of a particular route in the Next.js App Router.
+
+4. What is the purpose of layout.tsx?
+It provides a common layout that can be shared across multiple pages.
+
+5. What is the purpose of the public folder?
+It stores static assets such as images, icons and other files.
+
+6. What is the default port of a Next.js application?
+Port 3000.
+
+7. What is the difference between React and Next.js?
+React is a JavaScript library for building user interfaces, whereas Next.js is a React framework that provides routing, rendering strategies and additional full-stack features.
+
+8. What is App Router?
+App Router is the file-based routing system introduced in Next.js 13, based on the app directory.

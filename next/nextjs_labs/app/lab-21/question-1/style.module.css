@@ -1,0 +1,50 @@
+.container {
+  font-family: Arial, sans-serif;
+  background-color: #f4f6f8;
+  min-height: 100vh;
+}
+
+.header {
+  background-color: #173b63;
+  color: white;
+  text-align: center;
+  padding: 25px;
+}
+
+.navbar {
+  background-color: #102b49;
+  padding: 15px;
+  text-align: center;
+}
+
+.navbar a {
+  color: white;
+  text-decoration: none;
+  margin: 0 20px;
+  font-weight: bold;
+}
+
+.navbar a:hover {
+  color: #ffc107;
+}
+
+.content {
+  text-align: center;
+  padding: 50px 20px;
+}
+
+.card {
+  background-color: white;
+  padding: 25px;
+  margin: 20px auto;
+  max-width: 600px;
+  border-radius: 8px;
+  box-shadow: 0 3px 10px #00000020;
+}
+
+.footer {
+  background-color: #173b63;
+  color: white;
+  text-align: center;
+  padding: 15px;
+}

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mouse and Keyboard Events</title>
+</head>
+<body>
+
+    <h2 id="heading">Perform an Event</h2>
+
+    <button id="btn">Click Me or Press a Key</button>
+
+    <p id="result"></p>
+
+    <script>
+        
+        let btn = document.getElementById("btn");
+        let result = document.getElementById("result");
+
+        btn.addEventListener("click", function() {
+            result.innerHTML = "Mouse click event triggered!";
+        });
+        btn.addEventListener("dblclick", function() {
+            result.innerHTML = "Mouse double-click event triggered!";
+        });
+
+        btn.addEventListener("keydown", function(event) {
+            result.innerHTML = "Keyboard event triggered! Key: " + event.key;
+        });
+    </script>
+
+</body>
+</html>

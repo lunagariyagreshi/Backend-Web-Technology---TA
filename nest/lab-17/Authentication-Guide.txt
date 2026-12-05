@@ -1,0 +1,963 @@
+
+1. What is authentication?
+
+Authentication is the process of verifying the identity of a user.
+
+Example: A student opens a college portal and enters an email and
+password. The server checks whether those credentials belong to a
+registered user. If they are valid, the server identifies the student as
+an authenticated user.
+
+Why is authentication needed? - To ensure that only registered users can
+access their accounts. - To protect personal information. - To prevent
+unauthorized people from accessing private APIs. - To identify which
+user is making a request. - To support secure features such as profile
+pages, marks, attendance and fees.
+
+Without authentication, anyone might be able to access private user
+information or perform actions as another user.
+
+2. Authentication vs Authorization
+
+Authentication answers: “Who are you?” Authorization answers: “What are
+you allowed to do?”
+
+Example: - Login with a valid email and password: authentication. -
+Checking whether the logged-in user is an Admin before deleting a
+student: authorization.
+
+A user may be authenticated but not authorized to perform every
+operation.
+
+3. What is password hashing?
+
+Hashing converts a password into a one-way value using a mathematical
+algorithm. A good password-hashing algorithm is designed so that the
+original password cannot feasibly be recovered from the stored hash.
+
+Example: Original password: myPassword123 Stored value: a bcrypt hash
+(the actual output is a long string)
+
+When the user logs in: 1. The user enters the password. 2. The server
+retrieves the stored hash. 3. bcrypt.compare() checks the entered
+password against the stored hash. 4. If they match, login succeeds.
+
+In this project: - bcrypt.hash(password, 10) creates the password
+hash. - bcrypt.compare(enteredPassword, storedHash) verifies the
+password. - The number 10 is the bcrypt cost factor (work factor).
+
+Never store plain-text passwords in the database.
+
+4. Hashing vs Encryption
+
+HASHING: - One-way operation; it is not designed to be reversed. - Used
+for password storage. - Verification is done by hashing/checking the
+entered value. - Example in this project: bcrypt.
+
+ENCRYPTION: - Reversible when the correct decryption key is available. -
+Used when data must later be recovered in its original form. - Requires
+a key and a secure key-management process. - Examples: encrypting
+sensitive files or stored data that must be read later.
+
+Advantages of password hashing: - The database does not contain users’
+original passwords. - A database leak does not immediately reveal
+plain-text passwords. - Strong password-hashing algorithms such as
+bcrypt make guessing expensive. - Each bcrypt hash includes a salt,
+helping protect against precomputed/rainbow table attacks.
+
+Disadvantages/limitations of hashing: - Hashing does not make weak
+passwords strong. Simple passwords can still be guessed with dictionary
+or brute-force attacks. - Hashing is not encryption; the original
+password cannot be decrypted. - Hashing alone does not protect passwords
+while they are being sent over an insecure network. Use HTTPS. - A
+leaked hash can still be attacked offline, so use a suitable cost factor
+and encourage strong passwords.
+
+Advantages of encryption: - Data can be recovered by authorized parties
+with the correct key. - Useful when the application must read the
+original data later. - Supports confidentiality when keys are properly
+protected.
+
+Disadvantages of encryption: - If the decryption key is stolen,
+encrypted data may be exposed. - Key storage, rotation and access
+control add complexity. - Encryption is not appropriate for storing
+login passwords because the application does not need to recover the
+original password.
+
+Conclusion: Use password hashing (bcrypt or Argon2) for passwords, not
+reversible encryption. Use HTTPS to protect credentials while they
+travel between the client and server.
+
+5. What is JWT?
+
+JWT stands for JSON Web Token.
+
+It is a compact token format commonly used to carry claims between a
+client and a server. In this project, the server creates a signed JWT
+after successful login.
+
+A JWT has three parts separated by dots: HEADER.PAYLOAD.SIGNATURE
+
+-   Header: identifies token type and signing algorithm.
+-   Payload: contains claims such as the user’s ID (sub) and email.
+-   Signature: allows the server to verify that the token has not been
+    changed and was signed using the expected secret/key.
+
+Important: A signed JWT is generally NOT encrypted. Its payload can
+usually be decoded by anyone who obtains the token. Do not put passwords
+or sensitive private data in the payload. The signature protects
+integrity; it does not hide the payload.
+
+6. What is an access token?
+
+An access token is a credential that a client sends to access protected
+APIs.
+
+In this project: - The server generates a JWT after successful login. -
+The client sends it in the Authorization header. - The JWT strategy
+verifies it. - If valid, the request is allowed to reach the protected
+route.
+
+Header format: Authorization: Bearer YOUR_ACCESS_TOKEN
+
+The word “Bearer” means the person presenting the token can use it, so
+it must be protected like a password.
+
+Access tokens should have a limited lifetime. This project configures
+the JWT to expire after one day (expiresIn: ‘1d’).
+
+7. What is a refresh token?
+
+A refresh token is a longer-lived credential used to obtain a new access
+token when the old access token expires, without asking the user to log
+in again.
+
+Typical flow: 1. User logs in. 2. Server issues a short-lived access
+token and a refresh token. 3. Client uses the access token for protected
+APIs. 4. When the access token expires, the client sends the refresh
+token to a refresh endpoint. 5. Server validates the refresh token and
+issues a new access token.
+
+Security: - Refresh tokens need strong protection. - They should be
+revocable/rotated and stored securely. - A refresh-token endpoint must
+validate the token and its status.
+
+IMPORTANT FOR THIS PRACTICAL: The current code in this guide implements
+an access JWT only. It does NOT implement refresh-token generation or a
+refresh endpoint. A refresh token is explained here as a concept, not as
+a feature already present in the code.
+
+8. What is a password reset token?
+
+A password reset token is a temporary, single-use credential that proves
+the person requesting a password reset has access to the registered
+email/account recovery channel.
+
+Typical flow: 1. User requests password reset using their registered
+email. 2. Server generates a random reset token. 3. Server stores only a
+hash of that token and an expiry time. 4. The token is sent to the user,
+normally by email. 5. User submits the token and a new password. 6.
+Server hashes the submitted token and compares it with the stored hash.
+7. If valid and not expired, server hashes the new password and updates
+it. 8. Server clears the reset token so it cannot be reused.
+
+Difference between access token and reset token: - Access token: used to
+access protected APIs after authentication. - Reset token: used only to
+authorize a password-reset operation. - They have different purposes and
+should not be interchangeable.
+
+Difference between reset token and refresh token: - Reset token: allows
+a user to set a new password; short-lived and single-use. - Refresh
+token: allows a user to obtain a new access token; used as part of
+session/token renewal.
+
+  -----------------------
+  PART 2: PROJECT SETUP
+  -----------------------
+
+1. Create a NestJS project (if you do not already have one)
+
+For this practical, continue in the existing NestJS project used for the
+Students API and MySQL database.
+
+2. Install required packages
+
+Run these commands in the project terminal:
+
+npm install @nestjs/jwt @nestjs/passport passport passport-jwt bcrypt
+npm install -D @types/passport-jwt @types/bcrypt
+
+The project also needs the existing packages: - @nestjs/typeorm -
+typeorm - mysql2 - reflect-metadata - rxjs
+
+3. Create the database
+
+Open MySQL and run:
+
+CREATE DATABASE student_db;
+
+If the database already exists from the Students practical, do not
+create it again.
+
+4. Configure TypeORM
+
+In src/app.module.ts, configure the database connection and import
+AuthModule. Keep StudentsModule too if you are using the same project.
+
+Example:
+
+import { Module } from ‘@nestjs/common’; import { TypeOrmModule } from
+‘@nestjs/typeorm’; import { StudentsModule } from
+‘./students/students.module.js’; import { AuthModule } from
+‘./auth/auth.module.js’;
+
+@Module({ imports: [ TypeOrmModule.forRoot({ type: ‘mysql’, host:
+‘localhost’, port: 3306, username: ‘root’, password:
+‘YOUR_MYSQL_PASSWORD’, database: ‘student_db’, autoLoadEntities: true,
+synchronize: true }), StudentsModule, AuthModule ] }) export class
+AppModule {}
+
+Replace YOUR_MYSQL_PASSWORD with your own MySQL password. Do not publish
+database credentials or commit them to GitHub. For a real application,
+use environment variables.
+
+synchronize: true lets TypeORM create/update tables from entities during
+development. It should not be used as a production database migration
+strategy.
+
+5. Folder structure
+
+Create the following structure inside src:
+
+src/ auth/ dto/ register.dto.ts login.dto.ts forgot-password.dto.ts
+reset-password.dto.ts entities/ user.entity.ts auth.controller.ts
+auth.service.ts auth.module.ts jwt.strategy.ts students/ … existing
+Students API files … app.module.ts main.ts
+
+This project uses NodeNext/ES module-style imports. Use .js at the end
+of relative TypeScript imports, for example: import { AuthService } from
+‘./auth.service.js’;
+
+The actual source file remains auth.service.ts. TypeScript resolves the
+.js specifier to the TypeScript source and emits JavaScript output.
+
+  ------------------------------------------
+  PART 3: IMPLEMENT THE AUTHENTICATION API
+  ------------------------------------------
+
+STEP 1: Create the User entity
+
+File: src/auth/entities/user.entity.ts
+
+import { Entity, PrimaryGeneratedColumn, Column } from ‘typeorm’;
+
+@Entity(‘users’) export class User { @PrimaryGeneratedColumn() id:
+number;
+
+@Column() name: string;
+
+@Column({ unique: true }) email: string;
+
+@Column() password: string;
+
+@Column({ type: ‘varchar’, length: 255, nullable: true })
+resetPasswordToken: string | null;
+
+@Column({ type: ‘datetime’, nullable: true }) resetPasswordExpires: Date
+| null; }
+
+Explanation: - @Entity(‘users’) maps this class to the MySQL users
+table. - @PrimaryGeneratedColumn() creates an automatically generated
+primary key. - @Column() maps a class property to a database column. -
+unique: true prevents two users from registering with the same email. -
+nullable: true allows SQL NULL when no reset operation is pending. -
+Explicit varchar/datetime types are used because TypeScript union types
+such as string | null can appear as Object in emitted metadata.
+
+STEP 2: Create Register DTO
+
+File: src/auth/dto/register.dto.ts
+
+export class RegisterDto { name: string; email: string; password:
+string; }
+
+DTO means Data Transfer Object. It describes the data expected from the
+client. For a production application, add class-validator decorators and
+enable ValidationPipe to validate email format and password rules.
+
+STEP 3: Create Login DTO
+
+File: src/auth/dto/login.dto.ts
+
+export class LoginDto { email: string; password: string; }
+
+STEP 4: Create Forgot Password DTO
+
+File: src/auth/dto/forgot-password.dto.ts
+
+export class ForgotPasswordDto { email: string; }
+
+STEP 5: Create Reset Password DTO
+
+File: src/auth/dto/reset-password.dto.ts
+
+export class ResetPasswordDto { token: string; newPassword: string; }
+
+STEP 6: Create AuthService
+
+File: src/auth/auth.service.ts
+
+import { Injectable, ConflictException, UnauthorizedException,
+NotFoundException, BadRequestException } from ‘@nestjs/common’;
+
+import { InjectRepository } from ‘@nestjs/typeorm’; import { Repository
+} from ‘typeorm’; import { JwtService } from ‘@nestjs/jwt’; import * as
+bcrypt from ‘bcrypt’; import { randomBytes, createHash } from ‘crypto’;
+
+import { User } from ‘./entities/user.entity.js’; import { RegisterDto }
+from ‘./dto/register.dto.js’; import { LoginDto } from
+‘./dto/login.dto.js’; import { ForgotPasswordDto } from
+‘./dto/forgot-password.dto.js’; import { ResetPasswordDto } from
+‘./dto/reset-password.dto.js’;
+
+@Injectable() export class AuthService { constructor(
+@InjectRepository(User) private userRepository: Repository, private
+jwtService: JwtService ) {}
+
+// REGISTER async register(data: RegisterDto) { const existingUser =
+await this.userRepository.findOneBy({ email: data.email });
+
+    if (existingUser) {
+      throw new ConflictException('Email already registered');
+    }
+
+    const hashedPassword = await bcrypt.hash(data.password, 10);
+
+    const user = this.userRepository.create({
+      name: data.name,
+      email: data.email,
+      password: hashedPassword
+    });
+
+    const savedUser = await this.userRepository.save(user);
+
+    const token = this.jwtService.sign({
+      sub: savedUser.id,
+      email: savedUser.email
+    });
+
+    return {
+      message: 'Registration successful',
+      access_token: token,
+      user: {
+        id: savedUser.id,
+        name: savedUser.name,
+        email: savedUser.email
+      }
+    };
+
+}
+
+// LOGIN async login(data: LoginDto) { const user = await
+this.userRepository.findOneBy({ email: data.email });
+
+    if (!user) {
+      throw new UnauthorizedException('Invalid email or password');
+    }
+
+    const isPasswordValid = await bcrypt.compare(
+      data.password,
+      user.password
+    );
+
+    if (!isPasswordValid) {
+      throw new UnauthorizedException('Invalid email or password');
+    }
+
+    const token = this.jwtService.sign({
+      sub: user.id,
+      email: user.email
+    });
+
+    return {
+      message: 'Login successful',
+      access_token: token,
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email
+      }
+    };
+
+}
+
+// FORGOT PASSWORD async forgotPassword(data: ForgotPasswordDto) { const
+user = await this.userRepository.findOneBy({ email: data.email });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    const resetToken = randomBytes(32).toString('hex');
+
+    user.resetPasswordToken = createHash('sha256')
+      .update(resetToken)
+      .digest('hex');
+
+    user.resetPasswordExpires = new Date(Date.now() + 15 * 60 * 1000);
+
+    await this.userRepository.save(user);
+
+    // For this classroom practical only: return token for Thunder Client.
+    // In production, send the token in a reset link through email.
+    return {
+      message: 'Password reset token generated successfully',
+      resetToken: resetToken
+    };
+
+}
+
+// RESET PASSWORD async resetPassword(data: ResetPasswordDto) { const
+hashedToken = createHash(‘sha256’) .update(data.token) .digest(‘hex’);
+
+    const user = await this.userRepository.findOneBy({
+      resetPasswordToken: hashedToken
+    });
+
+    if (!user) {
+      throw new BadRequestException('Invalid reset token');
+    }
+
+    if (
+      !user.resetPasswordExpires ||
+      user.resetPasswordExpires < new Date()
+    ) {
+      throw new BadRequestException('Reset token has expired');
+    }
+
+    user.password = await bcrypt.hash(data.newPassword, 10);
+
+    // A reset token can be used only once.
+    user.resetPasswordToken = null;
+    user.resetPasswordExpires = null;
+
+    await this.userRepository.save(user);
+
+    return {
+      message: 'Password reset successfully'
+    };
+
+} }
+
+Explanation of important service methods: - findOneBy(): searches for a
+database record matching the supplied condition. - create(): creates an
+entity object; it does not by itself save it. - save(): inserts or
+updates the entity in the database. - bcrypt.hash(): hashes the
+password. - bcrypt.compare(): checks a plain password against a stored
+bcrypt hash. - jwtService.sign(): creates a signed JWT. -
+randomBytes(32): generates a cryptographically secure random reset
+token. - createHash(‘sha256’): hashes the reset token before storing
+it. - Date.now(): returns the current time in milliseconds. - 15 * 60 *
+1000: fifteen minutes in milliseconds.
+
+STEP 7: Create JWT Strategy
+
+File: src/auth/jwt.strategy.ts
+
+import { Injectable } from ‘@nestjs/common’; import { PassportStrategy }
+from ‘@nestjs/passport’; import { ExtractJwt, Strategy } from
+‘passport-jwt’;
+
+@Injectable() export class JwtStrategy extends
+PassportStrategy(Strategy) { constructor() { super({ jwtFromRequest:
+ExtractJwt.fromAuthHeaderAsBearerToken(), ignoreExpiration: false,
+secretOrKey: ‘MY_SECRET_KEY’ }); }
+
+async validate(payload: any) { return { userId: payload.sub, email:
+payload.email }; } }
+
+Explanation: - ExtractJwt.fromAuthHeaderAsBearerToken() reads the token
+from the Authorization header in the form: Bearer TOKEN. -
+ignoreExpiration: false means expired JWTs are rejected. - secretOrKey
+must match the secret used by JwtModule. - validate() runs after the JWT
+signature and expiry are checked. - The object returned by validate()
+becomes req.user in the controller.
+
+STEP 8: Create AuthController
+
+File: src/auth/auth.controller.ts
+
+import { Controller, Post, Body, Get, UseGuards, Request } from
+‘@nestjs/common’;
+
+import { AuthGuard } from ‘@nestjs/passport’;
+
+import { AuthService } from ‘./auth.service.js’; import { RegisterDto }
+from ‘./dto/register.dto.js’; import { LoginDto } from
+‘./dto/login.dto.js’; import { ForgotPasswordDto } from
+‘./dto/forgot-password.dto.js’; import { ResetPasswordDto } from
+‘./dto/reset-password.dto.js’;
+
+@Controller(‘auth’) export class AuthController { constructor(private
+authService: AuthService) {}
+
+// REGISTER @Post(‘register’) register(@Body() data: RegisterDto) {
+return this.authService.register(data); }
+
+// LOGIN @Post(‘login’) login(@Body() data: LoginDto) { return
+this.authService.login(data); }
+
+// FORGOT PASSWORD @Post(‘forgot-password’) forgotPassword(@Body() data:
+ForgotPasswordDto) { return this.authService.forgotPassword(data); }
+
+// RESET PASSWORD @Post(‘reset-password’) resetPassword(@Body() data:
+ResetPasswordDto) { return this.authService.resetPassword(data); }
+
+// PROTECTED PROFILE @UseGuards(AuthGuard(‘jwt’)) @Get(‘profile’)
+profile( @Request() req: { user: { userId: number; email: string } } ) {
+return req.user; } }
+
+Explanation: - @Controller(‘auth’) gives all routes in this controller
+the /auth prefix. - @Post(‘register’) handles POST /auth/register. -
+@Body() extracts the JSON request body. - @Get(‘profile’) handles GET
+/auth/profile. - @UseGuards(AuthGuard(‘jwt’)) protects the profile
+route. - @Request() extracts the HTTP request object. - req.user
+contains the object returned by JwtStrategy.validate().
+
+STEP 9: Create AuthModule
+
+File: src/auth/auth.module.ts
+
+import { Module } from ‘@nestjs/common’; import { TypeOrmModule } from
+‘@nestjs/typeorm’; import { PassportModule } from ‘@nestjs/passport’;
+import { JwtModule } from ‘@nestjs/jwt’;
+
+import { User } from ‘./entities/user.entity.js’; import {
+AuthController } from ‘./auth.controller.js’; import { AuthService }
+from ‘./auth.service.js’; import { JwtStrategy } from
+‘./jwt.strategy.js’;
+
+@Module({ imports: [ TypeOrmModule.forFeature([User]), PassportModule,
+JwtModule.register({ secret: ‘MY_SECRET_KEY’, signOptions: { expiresIn:
+‘1d’ } }) ], controllers: [AuthController], providers: [AuthService,
+JwtStrategy] }) export class AuthModule {}
+
+Explanation: - TypeOrmModule.forFeature([User]) makes the User
+repository available in this module. - PassportModule provides Passport
+integration. - JwtModule.register() configures JWT signing. -
+AuthService contains the authentication business logic. - JwtStrategy
+verifies incoming JWTs.
+
+The JWT secret in this module and jwt.strategy.ts must match exactly.
+For real applications, use a long, random secret stored in an
+environment variable. Do not commit secrets to source control.
+
+STEP 10: Import AuthModule in AppModule
+
+File: src/app.module.ts
+
+Add AuthModule to the imports array. Keep your existing TypeORM
+configuration and StudentsModule.
+
+Example:
+
+import { Module } from ‘@nestjs/common’; import { TypeOrmModule } from
+‘@nestjs/typeorm’; import { StudentsModule } from
+‘./students/students.module.js’; import { AuthModule } from
+‘./auth/auth.module.js’;
+
+@Module({ imports: [ TypeOrmModule.forRoot({ type: ‘mysql’, host:
+‘localhost’, port: 3306, username: ‘root’, password:
+‘YOUR_MYSQL_PASSWORD’, database: ‘student_db’, autoLoadEntities: true,
+synchronize: true }), StudentsModule, AuthModule ] }) export class
+AppModule {}
+
+STEP 11: Start the application
+
+Run:
+
+npm run start:dev
+
+Expected: - TypeScript reports zero errors. - NestJS starts
+successfully. - TypeORM connects to MySQL. - TypeORM creates the users
+table and its columns if they do not exist.
+
+If the application cannot connect to MySQL, check that MySQL is running
+and that host, port, username, password and database are correct.
+
+  --------------------------------------------
+  PART 4: TEST ALL APIs USING THUNDER CLIENT
+  --------------------------------------------
+
+Base URL: http://localhost:3000
+
+In Thunder Client: 1. Open VS Code. 2. Open the Thunder Client
+extension. 3. Click New Request. 4. Select the HTTP method. 5. Enter the
+URL. 6. For POST requests, open Body, choose JSON and enter the request
+body. 7. Click Send. 8. Check the status code and response body.
+
+TEST 1: REGISTER
+
+Method: POST URL: http://localhost:3000/auth/register
+
+Body -> JSON:
+
+{ “name”: “Rahul Patel”, “email”: “rahul@gmail.com”, “password”:
+“rahul123” }
+
+Expected: - Successful registration. - Response contains an access_token
+and user details. - Password is not returned in the response. - A bcrypt
+hash is stored in the database.
+
+If you register the same email again, the API should return: 409
+Conflict Email already registered
+
+TEST 2: LOGIN
+
+Method: POST URL: http://localhost:3000/auth/login
+
+Body -> JSON:
+
+{ “email”: “rahul@gmail.com”, “password”: “rahul123” }
+
+Expected: - 200 OK. - Response contains an access_token. - Response
+contains user details.
+
+Try an incorrect password:
+
+{ “email”: “rahul@gmail.com”, “password”: “wrong123” }
+
+Expected: 401 Unauthorized
+
+TEST 3: ACCESS PROTECTED PROFILE
+
+Method: GET URL: http://localhost:3000/auth/profile
+
+First test WITHOUT a token: - Do not configure authentication in Thunder
+Client. - Click Send. - Expected: 401 Unauthorized.
+
+Now test WITH a token: 1. Copy access_token from the login response. 2.
+Open the Auth tab in Thunder Client. 3. Select Bearer. 4. Paste the
+access token. 5. Click Send.
+
+Equivalent HTTP header:
+
+Authorization: Bearer YOUR_ACCESS_TOKEN
+
+Expected response:
+
+{ “userId”: 1, “email”: “rahul@gmail.com” }
+
+The ID may differ depending on your database.
+
+TEST 4: FORGOT PASSWORD
+
+Method: POST URL: http://localhost:3000/auth/forgot-password
+
+Body -> JSON:
+
+{ “email”: “rahul@gmail.com” }
+
+Expected response in this classroom implementation:
+
+{ “message”: “Password reset token generated successfully”,
+“resetToken”: “RANDOM_TOKEN_RETURNED_BY_SERVER” }
+
+Copy the actual resetToken from the response. Do not type the example
+text literally.
+
+The server stores the SHA-256 hash of the reset token and an expiry
+time. The original token is returned only for this Thunder Client
+demonstration.
+
+TEST 5: RESET PASSWORD
+
+Method: POST URL: http://localhost:3000/auth/reset-password
+
+Body -> JSON:
+
+{ “token”: “PASTE_THE_ACTUAL_RESET_TOKEN_HERE”, “newPassword”:
+“newRahul123” }
+
+Expected:
+
+{ “message”: “Password reset successfully” }
+
+The server: 1. Hashes the token received from the client. 2. Finds the
+matching user. 3. Checks whether the token has expired. 4. Hashes the
+new password with bcrypt. 5. Updates the user’s password. 6. Clears the
+reset token and expiry values. 7. Saves the user.
+
+TEST 6: VERIFY THE NEW PASSWORD
+
+Call login again:
+
+Method: POST URL: http://localhost:3000/auth/login
+
+Body:
+
+{ “email”: “rahul@gmail.com”, “password”: “newRahul123” }
+
+Expected: 200 OK and a new access token.
+
+TEST 7: VERIFY THE OLD PASSWORD FAILS
+
+Call login using the old password:
+
+{ “email”: “rahul@gmail.com”, “password”: “rahul123” }
+
+Expected: 401 Unauthorized.
+
+TEST 8: VERIFY RESET TOKEN CANNOT BE REUSED
+
+Send the same reset token to /auth/reset-password again.
+
+Expected: 400 Bad Request Invalid reset token
+
+The token was cleared after the first successful reset.
+
+TEST 9: VERIFY INVALID TOKEN
+
+Send a random token to /auth/reset-password.
+
+Expected: 400 Bad Request Invalid reset token
+
+TEST 10: VERIFY EXPIRED TOKEN
+
+The reset token expires after 15 minutes. To test expiry: 1. Call
+forgot-password and copy the token. 2. Wait more than 15 minutes. 3.
+Call reset-password with that token. 4. Expected: 400 Bad Request, reset
+token has expired.
+
+  -----------------------------
+  PART 5: VERIFY THE DATABASE
+  -----------------------------
+
+Open MySQL and run:
+
+USE student_db;
+
+SELECT id, name, email, password, resetPasswordToken,
+resetPasswordExpires FROM users;
+
+Before a password reset: - password contains a bcrypt hash. -
+resetPasswordToken contains a SHA-256 hash of the reset token. -
+resetPasswordExpires contains the expiry date/time.
+
+After a successful password reset: - password contains the new bcrypt
+hash. - resetPasswordToken is NULL. - resetPasswordExpires is NULL.
+
+Never expect the database password column to show the original password.
+
+  ---------------------
+  PART 6: API SUMMARY
+  ---------------------
+
+METHOD ENDPOINT PURPOSE POST /auth/register Register a new user POST
+/auth/login Login and receive access JWT GET /auth/profile Get profile
+using a valid JWT POST /auth/forgot-password Generate a password reset
+token POST /auth/reset-password Set a new password using reset token
+
+All endpoints use this base URL: http://localhost:3000
+
+  -------------------------------------
+  PART 7: COMMON ERRORS AND SOLUTIONS
+  -------------------------------------
+
+1.  Cannot find module ‘./auth.service.js’ Check that auth.service.ts
+    exists in src/auth. In this NodeNext project, use .js at the end of
+    relative imports in TypeScript source files.
+
+2.  Type ‘null’ is not assignable to type ‘string’ or ‘Date’ Declare:
+    resetPasswordToken: string | null; resetPasswordExpires: Date |
+    null;
+
+3.  Data type Object is not supported by MySQL Give explicit database
+    column types: @Column({ type: ‘varchar’, length: 255, nullable: true
+    }) resetPasswordToken: string | null;
+
+    @Column({ type: ‘datetime’, nullable: true }) resetPasswordExpires:
+    Date | null;
+
+4.  Unable to connect to database Check MySQL service, database name,
+    port, username and password.
+
+5.  Email already registered Use a different email or test with the
+    existing account.
+
+6.  Invalid email or password Check the email and password. The login
+    code compares the entered password with the bcrypt hash stored in
+    the database.
+
+7.  Invalid reset token Use the exact token returned by the most recent
+    forgot-password request. Do not use the hashed value from the
+    database.
+
+8.  Reset token has expired Request a new reset token and use it within
+    15 minutes.
+
+9.  401 Unauthorized on profile Add the valid access token in Thunder
+    Client Auth -> Bearer.
+
+  ----------------------------------
+  PART 8: IMPORTANT SECURITY NOTES
+  ----------------------------------
+
+This implementation is designed to teach the flow. Before using it in a
+real application, improve the following:
+
+-   Use HTTPS so credentials and tokens are protected in transit.
+-   Use environment variables for database passwords and JWT secrets.
+-   Use a strong random JWT secret; never publish it.
+-   Add DTO validation for email and password.
+-   Enforce a suitable password length and password policy.
+-   Rate-limit login and forgot-password endpoints.
+-   Return a generic forgot-password message whether or not the email
+    exists, to reduce account enumeration.
+-   Send reset links through email instead of returning reset tokens in
+    the API.
+-   Keep reset tokens short-lived and single-use, as implemented here.
+-   Consider storing only a hash of refresh tokens and supporting
+    revocation and rotation if refresh-token functionality is added.
+-   Do not put passwords, reset tokens or other secrets in JWT payloads.
+-   Do not log passwords or tokens.
+-   Use database migrations rather than synchronize: true in production.
+
+  ------------------------------------
+  PART 9: VIVA QUESTIONS AND ANSWERS
+  ------------------------------------
+
+Q1. What is authentication? Answer: Authentication is the process of
+verifying the identity of a user using credentials such as email and
+password.
+
+Q2. Why is authentication required? Answer: It protects private
+resources and ensures that only verified users can access their accounts
+and protected APIs.
+
+Q3. What is authorization? Answer: Authorization determines what an
+authenticated user is permitted to access or perform.
+
+Q4. What is JWT? Answer: JWT stands for JSON Web Token. It is a signed
+token format used to carry claims between a client and server.
+
+Q5. What are the three parts of JWT? Answer: Header, payload and
+signature.
+
+Q6. Is a JWT payload encrypted? Answer: Not by default. A signed JWT
+payload can generally be decoded. Do not store passwords or sensitive
+information in it.
+
+Q7. What is an access token? Answer: A credential used by a client to
+access protected APIs. In this practical, it is a JWT sent in the Bearer
+Authorization header.
+
+Q8. What is a refresh token? Answer: A longer-lived credential used to
+obtain a new access token after the old access token expires. This
+practical explains it but does not implement it.
+
+Q9. What is a password reset token? Answer: A temporary, single-use
+token that authorizes a password change after a user requests account
+recovery.
+
+Q10. Difference between access token and reset token? Answer: An access
+token grants access to protected APIs. A reset token only authorizes the
+password-reset process.
+
+Q11. Difference between refresh token and reset token? Answer: A refresh
+token renews authentication; a reset token authorizes a password change.
+
+Q12. What is hashing? Answer: Hashing is a one-way transformation that
+produces a fixed-format digest. It is used to store passwords safely.
+
+Q13. What is encryption? Answer: Encryption converts readable data into
+ciphertext using a key and can be reversed by authorized decryption.
+
+Q14. Difference between hashing and encryption? Answer: Hashing is
+one-way and is suitable for password verification. Encryption is
+reversible with a key and is used when the original data must be
+recovered.
+
+Q15. Why use bcrypt? Answer: bcrypt is a password-hashing algorithm
+designed to make password guessing expensive. It uses a salt and a
+configurable work factor.
+
+Q16. What does bcrypt.hash(password, 10) do? Answer: It hashes the
+password using bcrypt with a cost factor of 10.
+
+Q17. What does bcrypt.compare() do? Answer: It checks whether a
+plain-text password matches a stored bcrypt hash.
+
+Q18. Why do we not decrypt a password during login? Answer: Passwords
+are stored as one-way hashes. The application verifies the entered
+password with bcrypt.compare() instead of decrypting it.
+
+Q19. What is a DTO? Answer: DTO stands for Data Transfer Object. It
+describes the data accepted or returned by an application layer.
+
+Q20. What is a Guard in NestJS? Answer: A Guard determines whether a
+request is allowed to continue to a route handler. AuthGuard(‘jwt’)
+protects routes using JWT authentication.
+
+Q21. What is Passport? Answer: Passport is an authentication middleware
+library. NestJS integrates with it through @nestjs/passport.
+
+Q22. What is a JWT Strategy? Answer: It describes how a JWT is extracted
+and verified and how the authenticated user’s information is returned.
+
+Q23. What does @UseGuards(AuthGuard(‘jwt’)) do? Answer: It runs the JWT
+authentication guard before the route handler. Invalid, missing or
+expired tokens are rejected.
+
+Q24. What does @Request() do? Answer: It extracts the underlying HTTP
+request object. After successful JWT authentication, req.user contains
+the user information returned by validate().
+
+Q25. Why is the reset token hashed before storing it? Answer: If the
+database is exposed, an attacker should not immediately obtain usable
+reset tokens from the stored values.
+
+Q26. Why does the reset token expire? Answer: Expiry limits the time in
+which a stolen or leaked reset token can be used.
+
+Q27. Why is the reset token cleared after use? Answer: Clearing it makes
+the token single-use and prevents reuse.
+
+Q28. Why do we use 401 Unauthorized? Answer: It indicates that
+authentication is missing or invalid, such as an incorrect
+email/password or missing/invalid access token.
+
+Q29. What is 409 Conflict? Answer: It indicates a conflict with the
+current resource state. In this practical, it is returned when the email
+is already registered.
+
+Q30. What is 400 Bad Request? Answer: It indicates that the request
+cannot be processed as sent. In this practical, an invalid or expired
+reset token produces this status.
+
+  ------------------------------------
+  PART 10: FINAL PRACTICAL CHECKLIST
+  ------------------------------------
+
+- MySQL is running.
+- student_db exists. 
+- Database configuration is correct. 
+- Required npm packages are installed. 
+- User entity is created. 
+- Register and Login DTOs are created. 
+- Forgot Password and Reset Password DTOs are created. 
+- AuthService is created. 
+- JwtStrategy is created. 
+- AuthController is created. 
+- AuthModule is created and imported into AppModule.
+- Server starts without TypeScript or database errors. 
+- Register API works. 
+- Login API works. 
+- Profile API rejects requests without a token. 
+- Profile API accepts a valid access token. 
+- Forgot Password returns a reset token for this practical. 
+- Reset Password accepts a valid, unexpired token.
+- Login works with the new password. 
+- Login fails with the old password. 
+- A reset token cannot be reused.
+- MySQL stores password hashes, not plain-text passwords.

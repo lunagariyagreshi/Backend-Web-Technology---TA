@@ -1,0 +1,79 @@
+What is Express.js?
+Express.js is a fast, lightweight, and flexible web framework for Node.js that makes it easy to build web applications and REST APIs.
+
+It simplifies tasks such as:
+Routing
+Handling requests and responses
+Middleware
+Building APIs
+Error handling
+Better code organization
+
+Relationship Between Node.js and Express.js
+Browser
+    │
+    ▼
+Express.js
+    │
+    ▼
+Node.js HTTP Module
+    │
+    ▼
+Operating System
+
+Node.js provides the runtime and HTTP module.
+Express.js is built on top of the Node.js HTTP module to make development easier.
+
+
+Third party module:-npm install express
+
+
+Common Routing Methods
+app.get()
+Retrieve data.
+
+app.post()
+Create data.
+
+app.put()
+Update data.
+
+app.delete()
+Delete data.
+
+
+HTTP Module vs Express.js
+| HTTP Module                      | Express.js                           |
+| -------------------------------- | ------------------------------------ |
+| Built into Node.js               | External framework                   |
+| More code                        | Less code                            |
+| Manual routing                   | Easy routing                         |
+| Manual request/response handling | Simplified request/response handling |
+| Suitable for simple servers      | Suitable for real-world applications |
+
+
+
+Interview Questions
+Q1. What is Express.js?
+
+Answer:
+Express.js is a lightweight web framework for Node.js used to build web applications and REST APIs. It simplifies routing, middleware, and request/response handling.
+
+Q2. Is Express.js a framework or a library?
+
+Answer:
+Express.js is a web framework for Node.js.
+
+Q3. Does Express.js replace the HTTP module?
+
+Answer:
+No. Express.js is built on top of the Node.js HTTP module. Internally, it uses the HTTP module but provides a simpler and more powerful API.
+
+Q4. Why use Express instead of the HTTP module?
+
+Answer:
+Express reduces boilerplate code, provides easy routing, middleware support, request parsing, error handling, and is better suited for building scalable web applications.
+
+Viva Answer
+
+Express.js is a fast, lightweight, and flexible web framework built on top of Node.js. It simplifies server-side development by providing features such as routing, middleware, request/response handling, and REST API development, making it much easier to build scalable web applications compared to using the Node.js HTTP module directly.

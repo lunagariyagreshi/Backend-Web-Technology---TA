@@ -1,0 +1,191 @@
+=> Open MySQL Workbench and execute:
+
+CREATE DATABASE nextjs_lab;
+
+USE nextjs_lab;
+
+CREATE TABLE Student (
+    StudentID INT PRIMARY KEY AUTO_INCREMENT,
+    StudentName VARCHAR(100),
+    Email VARCHAR(100),
+    Course VARCHAR(100)
+);
+
+INSERT INTO Student (StudentName, Email, Course)
+VALUES
+('Rahul', 'rahul@gmail.com', 'Computer Engineering'),
+('Priya', 'priya@gmail.com', 'Information Technology'),
+('Amit', 'amit@gmail.com', 'Computer Science'),
+('Neha', 'neha@gmail.com', 'Mechanical Engineering');
+
+=> Install MySQL package :
+npm install mysql2
+
+=> What is mysql2?
+mysql2 is a Node.js package that allows our Next.js server to connect to a MySQL database and execute SQL queries.
+
+=> Configure database credentials
+Create or open the .env.local file in the project root.
+
+DB_HOST=localhost
+DB_USER=root
+DB_PASSWORD=your_mysql_password
+DB_NAME=nextjs_lab
+DB_PORT=3306
+
+=>Create the database connection
+Create:
+lib/database/mysql.ts
+
+
+import mysql from "mysql2/promise";
+
+const pool = mysql.createPool({
+  host: process.env.DB_HOST,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  port: Number(process.env.DB_PORT),
+  waitForConnections: true,
+  connectionLimit: 10,
+});
+
+export default pool;
+
+
+- createPool() creates a reusable collection of database connections.
+- host specifies where MySQL is running.
+- user and password are database credentials.
+- database specifies which database we want to use.
+- connectionLimit limits the number of simultaneous connections.
+
+
+Next.js Page
+page.tsx – displays student data
+    |
+API Route Handler
+route.ts – handles GET request
+    |
+MySQL Connection
+mysql.ts – connects to database
+    |
+MySQL Database
+nextjs_lab → Student table
+
+-----------------------------------------------------------------------------------------------------------------
+
+# PostgreSQL
+
+- Run this command in your project terminal:
+npm install pg
+npm install --save-dev @types/pg
+
+- Open PostgreSQL / pgAdmin and execute:
+CREATE DATABASE nextjs_lab;
+
+- Connect to nextjs_lab and execute:
+CREATE TABLE Student (
+    StudentID SERIAL PRIMARY KEY,
+    StudentName VARCHAR(100),
+    Email VARCHAR(100),
+    Course VARCHAR(100)
+);
+
+INSERT INTO Student (StudentName, Email, Course)
+VALUES
+('Rahul', 'rahul@gmail.com', 'Computer Engineering'),
+('Priya', 'priya@gmail.com', 'IT'),
+('Amit', 'amit@gmail.com', 'Computer Science');
+
+
+- Step 3: Add environment variables
+In your project root, update .env.local:
+PG_HOST=localhost
+PG_USER=postgres
+PG_PASSWORD=your_postgresql_password
+PG_DATABASE=nextjs_lab
+PG_PORT=5432
+
+- Step 4: Create database connection
+Create this file:
+
+lib/database/postgresql.ts
+
+import { Pool } from "pg";
+
+const pool = new Pool({
+  host: process.env.PG_HOST,
+  user: process.env.PG_USER,
+  password: process.env.PG_PASSWORD,
+  database: process.env.PG_DATABASE,
+  port: Number(process.env.PG_PORT),
+});
+
+export default pool;
+
+
+--------------------------------------------------------------------------------------------------------------------
+
+=> mongoodb
+
+1. Open MongoDB Compass.
+2. Use this connection string:
+mongodb://localhost:27017
+
+3. Click Connect.
+
+Step 4: Create database and collection
+
+In MongoDB Compass:
+1. Click Create Database.
+2. Database Name: nextjs_lab
+3. Collection Name: students
+
+4. Click Create Database.
+Insert sample documents into the students collection:
+[
+  {
+    "StudentName": "Rahul",
+    "Email": "rahul@gmail.com",
+    "Course": "Computer Engineering"
+  },
+  {
+    "StudentName": "Priya",
+    "Email": "priya@gmail.com",
+    "Course": "IT"
+  },
+  {
+    "StudentName": "Amit",
+    "Email": "amit@gmail.com",
+    "Course": "Computer Science"
+  }
+]
+
+Step 5: Install MongoDB package
+Open your Next.js project terminal:
+npm install mongodb
+
+Step 6: Configure environment variable
+
+Add this to your project-root .env.local:
+MONGODB_URI=mongodb://localhost:27017
+MONGODB_DATABASE=nextjs_lab
+
+Step 7: Create MongoDB connection
+Create:
+
+lib/database/mongodb.ts
+
+import { MongoClient } from "mongodb";
+
+const uri = process.env.MONGODB_URI!;
+
+if (!uri) {
+  throw new Error("Please add MONGODB_URI to .env.local");
+}
+
+const client = new MongoClient(uri);
+
+const clientPromise = client.connect();
+
+export default clientPromise;

@@ -1,0 +1,261 @@
+1.What is Node.js?
+Node.js is a JavaScript runtime that allows us to run JavaScript outside the browser, mainly on the server.
+
+For example:
+
+Frontend
+React / Angular / Next.js
+        ↓
+      HTTP
+        ↓
+Backend
+Node.js
+        ↓
+Database
+MongoDB / PostgreSQL / MySQL
+
+Node.js gives us the environment to build backend applications.
+
+2. What is Express.js?
+
+Question:-“If Node.js allows us to create a backend, how do we create APIs easily?”
+
+Express is a lightweight web framework for Node.js.
+
+Example:
+const express = require('express');
+const app = express();
+app.get('/users', (req, res) => {
+    res.json({
+        message: 'Users fetched'
+    });
+});
+app.listen(3000);
+
+This creates:
+GET /users
+Express structure
+
+A typical Express application can become:
+
+Routes
+   ↓
+Controllers
+   ↓
+Services
+   ↓
+Database
+
+Warning:-But as the project becomes bigger, maintaining everything can become difficult.
+
+3. The Problem with Large Express Applications
+
+Suppose we're building a Restaurant Management System.
+Initially:
+users
+restaurants
+orders
+menu
+payments
+reviews
+reservations
+
+Now imagine putting everything into one large Express project.
+
+You may end up with:
+
+routes/
+controllers/
+services/
+models/
+middlewares/
+utils/
+
+then what if hundreds of files.
+The biggest problem isn't that Express is bad.
+The problem is:
+Express gives us freedom, but it doesn't force a particular architecture.
+Different developers may structure the same project differently.
+
+=>What is NestJS?
+NestJS is a "progressive" Node.js framework. Think of it as Node.js with a strict set of rules. 
+While basic Node.js (Express) lets you write code anywhere, NestJS forces you to follow a specific Modular Architecture. 
+This makes it much easier for large teams to work on the same project without the code becoming a "spaghetti" mess. It is heavily inspired by Angular, so if you know Angular, NestJS will feel like home.
+NestJS is built on top of Node.js and uses TypeScript heavily.
+
+
+Node.js
+   ↓
+Express / Fastify
+   ↓
+NestJS
+
+NestJS provides a structured architecture for backend development.
+
+5. Why NestJS?
+
+Without NestJS
+Node.js
+   +
+Express
+   +
+You decide architecture
+
+With NestJS
+Node.js
+   +
+NestJS
+   +
+Predefined architecture
+
+NestJS provides concepts such as:
+Modules
+Controllers
+Services / Providers
+Dependency Injection
+Middleware
+Pipes
+Guards
+Interceptors
+Exception Filters
+Decorators
+These concepts help us build large applications in an organized way
+
+3. Core Concepts (The "Big Three")
+.To build anything in NestJS, you need to understand these three building blocks:
+
+A. Controllers (The "Gatekeeper")
+=>Controllers are responsible for handling incoming requests and returning responses to the client. They handle the "Routing."
+=>Role: Decide which URL (e.g., /users or /products) does what.
+=>Action: They don't do heavy lifting; they just receive the data and pass it to a Service.
+=>Decorator: Uses @Controller().
+
+@Controller('users')
+export class UsersController {
+    @Get()
+    getUsers() {
+        return 'All users';
+    }
+}
+
+B. Services (The "Brain")
+=>Services are where the Business Logic lives.
+=>Role: This is where you calculate things, talk to the database, or integrate with 3rd-party APIs (like Stripe or Google Maps).
+=>Action: The Controller says "Give me all users," and the Service actually goes and finds them.
+=>Decorator: Uses @Injectable().
+
+=> @Injectable() means it shows that this class is injectable (inherit or can use) to other classes.
+
+=>Decorators in NestJS
+| Decorator   | Purpose           |
+| ----------- | ----------------- |
+| @Controller | Create controller |
+| @Get        | GET request       |
+| @Post       | POST request      |
+| @Put        | Update request    |
+| @Delete     | Delete request    |
+| @Param      | Route parameter   |
+| @Body       | Request body      |
+| @Query      | Query parameter   |
+| @Injectable | Service provider  |
+| @Module     | Define module     |
+
+
+C. Modules (The "Organizer")
+=>Modules are used to group related code together.
+=>Role: Every app has at least one (the AppModule). You create "Feature Modules" (e.g., UserModule, OrderModule) to keep your code organized.
+=>Action: It tells Nest which Controllers and Services belong together.
+=>Decorator: Uses @Module().
+
+For an e-commerce application:
+AppModule
+│
+├── AuthModule
+├── UserModule
+├── ProductModule
+├── CartModule
+└── OrderModule
+
+D. Dependency Injection (Very Important)
+
+NestJS automatically injects services into controllers.
+
+Example:constructor(private studentService: StudentService){}
+
+Now controller can use:
+this.studentService
+This is called Dependency Injection (DI).
+
+Advantages:
+Loose coupling
+Easy testing
+Clean code
+
+
+4. How they work together (The Flow)
+=>Request: A user sends a GET request to your-api.com/cats.
+=>Controller: The CatsController hears the request. It says, "I need the list of cats!" and calls the CatsService.
+=>Service: The CatsService goes to the database, grabs the cats, and gives them back to the Controller.
+=>Response: The Controller sends that list back to the user as a JSON object
+
+TypeScript is mandatory: Unlike basic Express, NestJS is built for TypeScript to catch errors before you even run the code
+
+=====CLI Commands=====
+=>Install 
+npm i -g @nestjs/cli
+
+=>Create project
+nest new project-name
+
+=>Generate controller
+nest g controller users
+
+=>Generate services
+nest g s users
+
+=>Generate Module
+nest g module student
+
+=>Generate resource (CRUD)
+nest g resource student
+
+14. Default NestJS Project Structure
+After creating the project, show them:
+nest-demo/
+│
+├── src/
+│   ├── app.controller.ts
+│   ├── app.controller.spec.ts
+│   ├── app.module.ts
+│   ├── app.service.ts
+│   └── main.ts
+│
+├── test/
+├── node_modules/
+├── package.json
+├── tsconfig.json
+└── nest-cli.json
+
+
+==>Comparision with express js
+| Feature              | Express  | NestJS   |
+| -------------------- | -------- | -------- |
+| Structure            | No       | Yes      |
+| TypeScript           | Optional | Default  |
+| Dependency Injection | No       | Yes      |
+| Modules              | No       | Yes      |
+| Testing              | Manual   | Built-in |
+| Scalability          | Medium   | High     |
+
+=>NestJS vs Express
+
+| Express.js                     | NestJS                              |
+| ------------------------------ | ----------------------------------- |
+| Minimal framework              | Full-featured framework             |
+| Very flexible                  | Structured architecture             |
+| JavaScript / TypeScript        | TypeScript-first                    |
+| Developer decides architecture | Provides recommended architecture   |
+| Less opinionated               | More opinionated                    |
+| Simple to start                | Slightly more setup                 |
+| Good for small/medium APIs     | Excellent for scalable applications |
+

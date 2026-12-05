@@ -1,0 +1,96 @@
+# npm install @nestjs/typeorm typeorm mysql2
+
+=> create mysql database
+
+-open mysql workbench
+-write "CREATE DATABASE student_db;"
+
+TypeORM will create the students table from the entity when the application starts.
+
+=> Generate student resource
+- nest g res students
+
+- Your folder structure will look like : 
+
+src/
+├── students/
+│   ├── dto/
+│   │   ├── create-student.dto.ts
+│   │   └── update-student.dto.ts
+│   ├── entities/
+│   │   └── student.entity.ts
+│   ├── students.controller.ts
+│   ├── students.service.ts
+│   └── students.module.ts
+├── app.module.ts
+└── main.ts
+
+=> create student.entity.ts and add your table columns name.
+
+Example :
+import {
+    Entity,
+    PrimaryGeneratedColumn,
+    Column
+} from 'typeorm';
+
+@Entity('students')
+export class Student {
+
+    @PrimaryGeneratedColumn()
+    StudentID: number;
+
+    @Column({ length: 100 })
+    StudentName: string;
+
+    @Column()
+    StudentAge: number;
+
+    @Column({ length: 10 })
+    StudentGender: string;
+
+    @Column({ unique: true, length: 20 })
+    StudentRollNo: string;
+
+    @Column()
+    StudentSemester: number;
+}
+
+- @Entity('students') – creates/maps the students table.
+- @PrimaryGeneratedColumn() – creates an auto-increment primary key.
+- @Column() – defines a table column.
+- unique: true – prevents duplicate roll numbers.
+
+
+
+
+- replace your src/app.module.ts file with this :
+
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { StudentsModule } from './students/students.module';
+
+@Module({
+    imports: [
+        TypeOrmModule.forRoot({
+            type: 'mysql',
+            host: 'localhost',
+            port: 3306,
+            username: 'root',
+            password: 'YOUR_MYSQL_PASSWORD',
+            database: 'student_db',
+            autoLoadEntities: true,
+            synchronize: true // automatically creates the table based on your Entity
+        }),
+        StudentsModule
+    ]
+})
+export class AppModule {}
+
+
+=> Replace YOUR_MYSQL_PASSWORD with your actual MySQL password.
+
+2.
+
+npm install @nestjs/jwt @nestjs/passport passport passport-jwt bcrypt
+npm install -D @types/passport-jwt @types/bcrypt

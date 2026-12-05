@@ -1,0 +1,656 @@
+=> Intercepting routes
+
+1. What are Intercepting Routes?
+Intercepting Routes allow us to display a route inside the current page without navigating away from the current page completely.
+
+For example, suppose you have a photo gallery.
+- When you click a photo, it opens in a popup/modal.
+- The URL changes to the photo's URL.
+- When you directly open that URL, the photo displays as a normal page.
+This is useful for image galleries, login popups, product previews, etc.
+
+
+=>Route handelrs
+
+What is a Route Handler?
+A Route Handler allows us to create backend API endpoints directly inside a Next.js application.
+
+We create a file named route.ts or route.js inside the app directory.
+
+Route Handlers support HTTP methods such as:
+- GET – Retrieve data.
+- POST – Insert data.
+- PUT – Update data.
+- PATCH – Partially update data.
+- DELETE – Delete data.
+
+
+
+=======================================================================================================
+
+
+In Next.js 16, dynamic route parameters are asynchronous. In a page or
+Route Handler, use await params before reading values from it.
+
+For example: const { id } = await params;
+
+============================================================ QUESTION 1
+– DEMONSTRATE INTERCEPTING ROUTES
+============================================================
+
+1.1 What is routing?
+
+Routing means deciding which page or UI should be displayed for a URL.
+In the App Router, folders inside the app directory represent URL
+segments. A page.tsx file makes that route accessible.
+
+Example: app/about/page.tsx -> /about
+
+1.2 What is an Intercepting Route?
+
+An Intercepting Route allows Next.js to show a route inside the current
+page context instead of navigating to a completely new page.
+
+A common example is an image gallery: - Clicking an image from the
+gallery opens that image in a modal. - The gallery remains visible
+behind the modal. - Opening the same image URL directly displays the
+full image page.
+
+Intercepting Routes work with client-side (soft) navigation. A direct
+browser navigation or page refresh is a hard navigation and displays the
+normal page for that URL.
+
+1.3 What do the special folder names mean?
+
+@modal A parallel route slot. The slot name is passed to the layout as a
+prop. The @modal name does not become part of the URL.
+
+(.)photo An intercepting route convention. (.) means intercept a route
+at the same route-segment level. The parentheses are not part of the
+URL.
+
+[id] A dynamic route segment. It captures a value from the URL.
+
+1.4 Create the folder structure
+
+Create these folders and files:
+
+app/ lab-23/ question-1/ layout.tsx page.tsx CloseButton.tsx photo/
+[id]/ page.tsx @modal/ default.tsx (.)photo/ [id]/ page.tsx
+
+The resulting URLs include: /lab-23/question-1
+/lab-23/question-1/photo/1 /lab-23/question-1/photo/2
+
+1.5 Create the layout
+
+File: app/lab-23/question-1/layout.tsx
+
+This layout receives the normal page as children and the parallel route
+slot as modal.
+
+CODE:
+
+import type { ReactNode } from “react”;
+
+export default function Question1Layout({ children, modal, }: {
+children: ReactNode; modal: ReactNode; }) { return ( <> {children}
+{modal} </> ); }
+
+Explanation: - ReactNode is a TypeScript type for renderable React
+content. - children contains the regular page. - modal contains the
+content rendered by the @modal slot. - Both are rendered so the modal
+can appear above the gallery.
+
+1.6 Set the default modal slot
+
+File: app/lab-23/question-1/@modal/default.tsx
+
+CODE:
+
+export default function Default() { return null; }
+
+Explanation: When no intercepted modal route is active, this slot
+renders nothing. The default.tsx file provides a fallback for the
+parallel route slot.
+
+1.7 Create the gallery page
+
+File: app/lab-23/question-1/page.tsx
+
+CODE:
+
+import Link from “next/link”;
+
+export default function GalleryPage() { return ( <main style={{ padding:
+“30px” }}>
+Photo Gallery
+      <div style={{ display: "flex", gap: "20px" }}>
+        <Link href="/lab-23/question-1/photo/1">
+          <div style={{ border: "1px solid gray", padding: "20px" }}>
+            <h2>Photo 1</h2>
+            <p>Click to view photo 1</p>
+          </div>
+        </Link>
+
+        <Link href="/lab-23/question-1/photo/2">
+          <div style={{ border: "1px solid gray", padding: "20px" }}>
+            <h2>Photo 2</h2>
+            <p>Click to view photo 2</p>
+          </div>
+        </Link>
+      </div>
+    </main>
+
+); }
+
+Explanation: - Link from next/link performs client-side navigation. -
+Clicking a Link is a soft navigation. - The matching intercepted route
+can then render inside the modal slot.
+
+1.8 Create the normal photo page
+
+File: app/lab-23/question-1/photo/[id]/page.tsx
+
+CODE:
+
+export default async function PhotoPage({ params, }: { params: Promise<{
+id: string }>; }) { const { id } = await params;
+
+return ( <main style={{ padding: “30px” }}>
+Photo {id}
+      <p>This is the full photo page.</p>
+    </main>
+
+); }
+
+Explanation: - [id] is a dynamic segment. - If the URL is /photo/2, id
+is “2”. - In Next.js 16, params is a Promise, so await it before reading
+id. - This page is shown when the URL is opened directly or refreshed.
+
+1.9 Create the close button
+
+File: app/lab-23/question-1/CloseButton.tsx
+
+CODE:
+
+“use client”;
+
+import { useRouter } from “next/navigation”;
+
+export default function CloseButton() { const router = useRouter();
+
+return ( <button type=“button” onClick={() => router.back()}> Close ); }
+
+Explanation: - “use client” makes this a Client Component. - useRouter
+provides programmatic navigation. - router.back() returns to the
+previous page in browser history. - The button is a Client Component
+because it uses an event handler.
+
+1.10 Create the intercepted modal page
+
+File: app/lab-23/question-1/@modal/(.)photo/[id]/page.tsx
+
+CODE:
+
+import Link from “next/link”; import CloseButton from
+“../../CloseButton”;
+
+export default async function PhotoModal({ params, }: { params:
+Promise<{ id: string }>; }) { const { id } = await params;
+
+return ( <div style={{ position: “fixed”, inset: 0, background: “rgba(0,
+0, 0, 0.6)”, display: “flex”, justifyContent: “center”, alignItems:
+“center”, }} > <div style={{ background: “white”, color: “black”,
+padding: “30px”, borderRadius: “8px”, minWidth: “280px”, }} >
+Photo {id}
+        <p>This photo is displayed inside a modal.</p>
+        <CloseButton />
+        <p>
+          <Link href="/lab-23/question-1">Back to Gallery</Link>
+        </p>
+      </div>
+    </div>
+
+); }
+
+Explanation: - This route matches the same photo URL during soft
+navigation. - The modal is displayed over the gallery. - CloseButton
+uses router.back() to return to the previous page. - The Back to Gallery
+link is an alternative navigation option.
+
+1.11 How to test Question 1
+
+1.  Start the development server: npm run dev
+
+2.  Open: http://localhost:3000/lab-23/question-1
+
+3.  Click Photo 1 or Photo 2. Expected: the photo opens in a modal over
+    the gallery.
+
+4.  Click Close. Expected: the modal closes and the gallery is visible
+    again.
+
+5.  Now paste this URL directly into the browser:
+    http://localhost:3000/lab-23/question-1/photo/1
+
+    Expected: the full photo page appears, not the modal.
+
+Viva point: Soft navigation from the gallery can be intercepted and
+displayed in the modal slot. Direct navigation loads the normal photo
+page.
+
+============================================================ QUESTION 2
+– DEMONSTRATE USE OF ROUTE HANDLER
+============================================================
+
+2.1 What is an API?
+
+An API (Application Programming Interface) allows one application or
+client to communicate with another application or server.
+
+For example, a frontend can send a request to a backend API to retrieve
+student information.
+
+2.2 What is a Route Handler in Next.js?
+
+A Route Handler is a server-side function used to handle HTTP requests
+inside the App Router. It is written in a route.ts file.
+
+A Route Handler can export functions such as: - GET – retrieve data -
+POST – create data - PUT – update data - PATCH – partially update data -
+DELETE – remove data
+
+The route.ts file defines the API endpoint. It is not a page.tsx file.
+
+2.3 Create the folder structure
+
+app/ lab-23/ question-2/ page.tsx api/ route.ts
+
+The API URL is: http://localhost:3000/lab-23/question-2/api
+
+2.4 Create the Route Handler
+
+File: app/lab-23/question-2/api/route.ts
+
+CODE:
+
+import { NextResponse } from “next/server”;
+
+export async function GET() { return NextResponse.json({ message: “Hello
+from Next.js Route Handler”, method: “GET”, }); }
+
+export async function POST(request: Request) { const body = await
+request.json();
+
+return NextResponse.json({ message: “POST request received
+successfully”, data: body, }); }
+
+Explanation: - NextResponse is provided by next/server. -
+NextResponse.json() sends a JSON response. - GET handles HTTP GET
+requests. - POST handles HTTP POST requests. - request.json() reads the
+JSON body sent by the client. - The POST example returns the received
+data; it does not save it.
+
+2.5 Test GET in the browser
+
+Start the server and open: http://localhost:3000/lab-23/question-2/api
+
+Expected JSON response:
+
+{ “message”: “Hello from Next.js Route Handler”, “method”: “GET” }
+
+2.6 Test POST using Thunder Client
+
+1.  Open VS Code.
+2.  Open the Thunder Client extension.
+3.  Click New Request.
+4.  Select POST.
+5.  Enter: http://localhost:3000/lab-23/question-2/api
+6.  Open the Body tab.
+7.  Select JSON.
+8.  Enter:
+
+{ “name”: “Greshi”, “subject”: “Next.js” }
+
+9.  Click Send.
+
+Expected response:
+
+{ “message”: “POST request received successfully”, “data”: { “name”:
+“Greshi”, “subject”: “Next.js” } }
+
+============================================================ QUESTION 3
+– CREATE REST API CRUD ON AN ARRAY USING ROUTE HANDLER
+============================================================
+
+3.1 What is REST?
+
+REST (Representational State Transfer) is an architectural style for
+building web APIs. A REST API commonly uses HTTP methods to work with
+resources.
+
+In this practical, the resource is Student.
+
+3.2 What is CRUD?
+
+CRUD represents the four basic data operations:
+
+C – Create : Add a new student. HTTP method: POST R – Read : Display
+student data. HTTP method: GET U – Update : Modify student data. HTTP
+method: PUT D – Delete : Remove a student. HTTP method: DELETE
+
+3.3 What is an array?
+
+An array stores multiple values in one variable. In this practical, we
+use a JavaScript array as temporary storage instead of a database.
+
+Important limitation: This is only for learning. Data stored in a
+module-level array is not persistent. It can reset when the development
+server restarts, code reloads, or the application runs in a different
+server instance. A real application should use a database.
+
+3.4 Create the folder structure
+
+app/ lab-23/ question-3/ page.tsx api/ students.ts route.ts [id]/
+route.ts
+
+Base API URL: http://localhost:3000/lab-23/question-3/api
+
+3.5 Create the student array
+
+File: app/lab-23/question-3/api/students.ts
+
+CODE:
+
+export const students = [ { id: 1, name: “Rahul”, course: “BCA” }, { id:
+2, name: “Priya”, course: “BTech” }, { id: 3, name: “Amit”, course:
+“MCA” },];
+
+Explanation: - students is an array containing student objects. - Each
+object has id, name, and course properties. - The array is exported so
+both Route Handler files can import it. - Keep this file in the same api
+folder as the main route.ts file.
+
+3.6 Create GET all and POST handlers
+
+File: app/lab-23/question-3/api/route.ts
+
+CODE:
+
+import { NextResponse } from “next/server”; import { students } from
+“./students”;
+
+// GET - Display all students export async function GET() { return
+NextResponse.json(students); }
+
+// POST - Add a new student export async function POST(request: Request)
+{ const body = await request.json();
+
+if (!body.name || !body.course) { return NextResponse.json( { message:
+“Name and course are required” }, { status: 400 } ); }
+
+const newStudent = { id: students.length > 0 ?
+Math.max(…students.map((student) => student.id)) + 1 : 1, name:
+body.name, course: body.course, };
+
+students.push(newStudent);
+
+return NextResponse.json( { message: “Student added successfully”,
+student: newStudent, }, { status: 201 } ); }
+
+Explanation of GET: - GET is used to read all student records. -
+NextResponse.json(students) returns the array as JSON.
+
+Explanation of POST: - request.json() reads the incoming JSON body. -
+The validation checks that name and course are supplied. - Math.max()
+finds the largest existing ID. - One is added to create the next ID. -
+students.push() inserts the new student into the array. - HTTP status
+201 means Created.
+
+3.7 Create GET by ID, PUT, and DELETE handlers
+
+File: app/lab-23/question-3/api/[id]/route.ts
+
+CODE:
+
+import { NextResponse } from “next/server”; import { students } from
+“../students”;
+
+// GET - Display one student export async function GET( request:
+Request, { params }: { params: Promise<{ id: string }> } ) { const { id
+} = await params;
+
+const student = students.find((s) => s.id === Number(id));
+
+if (!student) { return NextResponse.json( { message: “Student not found”
+}, { status: 404 } ); }
+
+return NextResponse.json(student); }
+
+// PUT - Update a student export async function PUT( request: Request, {
+params }: { params: Promise<{ id: string }> } ) { const { id } = await
+params; const body = await request.json();
+
+const student = students.find((s) => s.id === Number(id));
+
+if (!student) { return NextResponse.json( { message: “Student not found”
+}, { status: 404 } ); }
+
+if (!body.name || !body.course) { return NextResponse.json( { message:
+“Name and course are required” }, { status: 400 } ); }
+
+student.name = body.name; student.course = body.course;
+
+return NextResponse.json({ message: “Student updated successfully”,
+student, }); }
+
+// DELETE - Delete a student export async function DELETE( request:
+Request, { params }: { params: Promise<{ id: string }> } ) { const { id
+} = await params;
+
+const index = students.findIndex((s) => s.id === Number(id));
+
+if (index === -1) { return NextResponse.json( { message: “Student not
+found” }, { status: 404 } ); }
+
+students.splice(index, 1);
+
+return NextResponse.json({ message: “Student deleted successfully”, });
+}
+
+Explanation: - [id] is a dynamic route segment. For /api/2, id is “2”. -
+In Next.js 16, params is asynchronous, so use await params. - Number(id)
+converts the URL string into a number. - find() returns the matching
+student object or undefined. - findIndex() returns the array position of
+the matching student. - If no record exists, return HTTP 404. - PUT
+changes the name and course of the existing object. - splice(index, 1)
+removes one item from the array at that position.
+
+3.8 Test all CRUD operations using Thunder Client
+
+A. READ ALL STUDENTS – GET
+
+Method: GET
+
+URL: http://localhost:3000/lab-23/question-3/api
+
+Expected initial response:
+
+[ { “id”: 1, “name”: “Rahul”, “course”: “BCA” }, { “id”: 2, “name”:
+“Priya”, “course”: “BTech” }, { “id”: 3, “name”: “Amit”, “course”: “MCA”
+}]
+
+B. CREATE STUDENT – POST
+
+Method: POST
+
+URL: http://localhost:3000/lab-23/question-3/api
+
+Body -> JSON:
+
+{ “name”: “Greshi”, “course”: “BTech” }
+
+Expected: - Status: 201 Created - A new student object is returned. -
+Its ID should be 4 if the original three records are still present.
+
+C. READ ONE STUDENT – GET BY ID
+
+Method: GET
+
+URL: http://localhost:3000/lab-23/question-3/api/1
+
+Expected:
+
+{ “id”: 1, “name”: “Rahul”, “course”: “BCA” }
+
+D. UPDATE STUDENT – PUT
+
+Method: PUT
+
+URL: http://localhost:3000/lab-23/question-3/api/1
+
+Body -> JSON:
+
+{ “name”: “Rahul Patel”, “course”: “MCA” }
+
+Expected: - Status: 200 OK - Message: Student updated successfully. -
+Student 1 now has the updated name and course.
+
+E. DELETE STUDENT – DELETE
+
+Method: DELETE
+
+URL: http://localhost:3000/lab-23/question-3/api/1
+
+Expected: - Status: 200 OK - Message: Student deleted successfully.
+
+F. VERIFY DELETE – GET BY ID
+
+Method: GET
+
+URL: http://localhost:3000/lab-23/question-3/api/1
+
+Expected: - Status: 404 Not Found - Message: Student not found.
+
+Note: The order above matters. POST adds data, PUT changes it, and
+DELETE removes it. If you restart the development server, the array may
+return to its initial values.
+
+============================================================ COMMON
+ERRORS AND SOLUTIONS
+============================================================
+
+1.  Module not found: Can’t resolve ‘./students’ Check that students.ts
+    exists inside: app/lab-23/question-3/api/ The main route.ts imports
+    it using: import { students } from “./students”;
+
+2.  Module not found in [id]/route.ts The import should be: import {
+    students } from “../students”; The [id] folder is one level below
+    api.
+
+3.  Wrong filename Route Handler files must be named route.ts (or
+    route.js). Do not name them page.ts or route.tsx for this practical.
+
+4.  404 Student not found Check the ID in the URL. Confirm the student
+    exists by using GET all.
+
+5.  Thunder Client keeps loading Check the terminal for the first red
+    error. Confirm that the handler returns a response on every
+    execution path. Try a simple GET handler that returns: return
+    NextResponse.json({ message: “API is working” }); If the simple
+    handler works, restore CRUD code and test one method at a time.
+
+6.  GET route returns HTML instead of JSON Read the HTML response or
+    terminal output. A Next.js compilation error page can be returned
+    when the API route cannot compile. Fix the first compilation error
+    shown in the terminal.
+
+7.  Port 3000 is already in use Check the terminal for the port Next.js
+    selected. Use the actual displayed port in Thunder Client.
+
+8.  Data disappears after restarting This is expected for the in-memory
+    array. It is not a database.
+
+============================================================ IMPORTANT
+HTTP STATUS CODES
+============================================================
+
+200 OK Request completed successfully.
+
+201 Created A new resource was created successfully.
+
+400 Bad Request The request body is missing required or valid
+information.
+
+404 Not Found The requested student or route was not found.
+
+500 Internal Server Error An unexpected server-side error occurred.
+Check the terminal.
+
+============================================================ VIVA
+QUESTIONS AND ANSWERS
+============================================================
+
+1.  What is an Intercepting Route? It allows a route to be displayed in
+    the current layout context, such as showing a photo in a modal when
+    navigating from a gallery.
+
+2.  What is the difference between soft and hard navigation? Soft
+    navigation happens through client-side navigation such as Link. Hard
+    navigation happens when the URL is opened directly or refreshed.
+
+3.  What is a parallel route? It allows a layout to render one or more
+    route slots alongside its children. A slot is created using an
+    @folder.
+
+4.  Does @modal appear in the URL? No. It is a parallel route slot name,
+    not a URL segment.
+
+5.  What does (.) mean? It is an intercepting-route convention that
+    matches at the same route-segment level.
+
+6.  What is a Route Handler? A server-side function in route.ts that
+    handles HTTP requests.
+
+7.  What is the difference between page.tsx and route.ts? page.tsx
+    renders a user interface. route.ts handles HTTP requests and returns
+    responses, commonly JSON.
+
+8.  What is NextResponse.json()? It creates an HTTP response containing
+    JSON data.
+
+9.  What is CRUD? Create, Read, Update, and Delete.
+
+10. Which HTTP methods are commonly used for CRUD? POST for Create, GET
+    for Read, PUT for Update, DELETE for Delete.
+
+11. What is a dynamic route? A route with a variable segment, such as
+    [id].
+
+12. Why do we use await params in Next.js 16? Dynamic route parameters
+    are asynchronous in this version, so they must be awaited before
+    accessing their values.
+
+13. What does request.json() do? It reads and parses the JSON request
+    body.
+
+14. What is the purpose of students.push()? It adds a new student object
+    to the array.
+
+15. What is the purpose of find()? It searches an array and returns the
+    first matching element.
+
+16. What is the purpose of findIndex()? It returns the index of the
+    first matching element, or -1 if none.
+
+17. What does splice(index, 1) do? It removes one element from an array
+    at the specified index.
+
+18. Why is the array not suitable for production? It is temporary
+    in-memory storage and does not provide reliable persistence. A
+    database should be used for real applications.
+
+19. What does HTTP 201 mean? The request successfully created a
+    resource.
+
+20. What does HTTP 404 mean? The requested resource was not found.

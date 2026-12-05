@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<script>
+    let marks = [35, 45, 60, 75, 90, 25];
+
+    // filter()
+    let passed = marks.filter(function(mark)
+    {
+        return mark >= 40;
+    });
+
+    document.write("Passed Students: " + passed + "<br>");
+
+    // find()
+    let first = marks.find(function(mark)
+    {
+        return mark >= 40;
+    });
+
+    document.write("First Passed Marks: " + first);
+</script>
+
+</body>
+</html>

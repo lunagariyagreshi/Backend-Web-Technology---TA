@@ -1,0 +1,101 @@
+1. WHAT IS NODE.JS?
+
+Node.js is a free, open-source, cross-platform JavaScript runtime
+environment that allows us to execute JavaScript code outside a web
+browser.
+
+In simple words: - JavaScript normally runs inside a browser. - Node.js
+allows JavaScript to run directly on a computer or server. - We can use
+JavaScript for both frontend and backend development.
+
+2. WHY DO WE NEED NODE.JS?
+
+Before Node.js: - JavaScript was mainly used for frontend development. -
+JavaScript code was executed inside browsers such as Chrome and
+Firefox. - Backend development commonly used languages such as Java, PHP
+and Python.
+
+After Node.js: - We can use JavaScript for frontend and backend
+development. - We can create web servers and REST APIs. - We can connect
+applications to databases. - We can read and write files. - We can build
+real-time applications.
+
+3. HOW DOES NODE.JS WORK?
+
+Node.js uses several important components:
+
+A. V8 ENGINE - The V8 engine executes JavaScript code. - It is developed
+by Google. - It is also used in the Chrome browser.
+
+B. LIBUV - Libuv provides support for asynchronous I/O operations. - It
+supports the event loop and thread pool. - It helps Node.js handle
+certain background operations.
+
+C. EVENT LOOP - The event loop helps Node.js manage asynchronous
+operations. - It allows Node.js to continue executing other JavaScript
+code while waiting for supported asynchronous operations to finish.
+
+4. WHAT CAN WE DO WITH NODE.JS?
+
+A. Backend Development Create backend applications and server-side
+logic.
+
+B. API Development Create GET, POST, PUT and DELETE APIs.
+
+C. Database Connectivity Connect databases such as MongoDB, MySQL and
+PostgreSQL.
+
+D. Real-time Applications Build chat applications, notifications and
+live updates.
+
+5. JAVASCRIPT VS NODE.JS VS EXPRESS.JS
+
+JAVASCRIPT - A programming language. - Used to write application
+logic. - Runs in browsers and other JavaScript environments. - Example:
+console.log(“Hello”);
+
+NODE.JS - A JavaScript runtime environment. - Executes JavaScript
+outside the browser. - Provides built-in modules such as fs, http, path
+and os. - Example: using the fs module to read a file.
+
+EXPRESS.JS - A web framework built on Node.js. - Simplifies backend
+development. - Provides routing and middleware features. - Example:
+defining routes such as app.get() and app.post().
+
+Relationship: JavaScript = Programming language Node.js = Runtime
+environment Express.js = Backend web framework
+
+6. IMPORTANT FEATURES OF NODE.JS
+
+1.  Asynchronous Node.js can handle asynchronous operations without
+    requiring the main JavaScript thread to wait for each operation to
+    finish.
+
+2.  Event-driven Node.js uses events and event handlers to respond to
+    operations.
+
+3.  Single-threaded JavaScript execution JavaScript execution primarily
+    takes place on a single main thread. Some operations can use
+    background threads.
+
+4.  Non-blocking I/O Node.js can continue executing other work while
+    waiting for supported input/output operations.
+
+5.  Cross-platform Node.js runs on Windows, Linux and macOS.
+
+6.  NPM NPM is used to install and manage packages and dependencies.
+
+
+=> QUICK REVISION
+
+-   JavaScript is a programming language.
+-   Node.js is a runtime environment for executing JavaScript outside
+    the browser.
+-   Express.js is a web framework built on Node.js.
+-   V8 is the JavaScript engine used by Node.js.
+-   it supports asynchronous I/O and the event loop.
+-   NPM manages packages and dependencies.
+-   REPL means Read-Eval-Print Loop.
+-   Node.js is cross-platform.
+-   Node.js is commonly used for backend applications, APIs and
+    real-time applications.

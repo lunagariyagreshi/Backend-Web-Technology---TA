@@ -1,0 +1,54 @@
+What is Middleware?
+Middleware is code that runs before a request is completed. It allows us to inspect or modify incoming requests and decide what should happen next.
+
+For example:
+- Redirect users to a login page if they are not authenticated.
+- Modify request URLs.
+- Check authentication tokens.
+- Redirect users to another page.
+- Refresh expired access tokens when a valid refresh token is available.
+
+Basic middleware workflow: 
+
+            User sends request
+                    |
+        Middleware checks request
+                    |
+        -----------------------
+        |                      |
+    Allowed                 Not allowed
+Continue to page/API      Redirect or reject
+
+Important for Next.js 16: The convention has changed from middleware.ts to proxy.ts. The older middleware convention is deprecated. We'll use the current convention for your Next.js 16.5.0 project.
+
+----------------------------------------------------------------------------------------------------------------
+
+
+=> Get a new token if the received token is expired
+Objective: Implement access-token refresh.
+
+First understand these terms:
+Term	        Meaning
+Access token	Short-lived token used to access protected resources
+Refresh token	Longer-lived token used to obtain a new access token
+Expired token	A token that is no longer valid
+Refresh API	    An endpoint that validates the refresh token and issues a new access token
+
+=> Workflow : 
+
+        Request with access token
+                    |
+            Check token validity
+                    |
+            ------------------
+        Valid               Expired
+    Continue request    Use refresh token
+                    |
+            Receive new access token
+                    |
+            Continue with new token
+
+
+=> JWT :
+=> npm install jsonwebtoken
+npm install -D @types/jsonwebtoken

@@ -1,0 +1,21 @@
+1. What is GET ALL?
+
+GET ALL is an API operation that retrieves all records from a resource.
+const response = await fetch("YOUR_API_URL");
+
+
+2. What is response.json()?
+
+It converts the API response body into JavaScript data that we can use.
+
+3. What is map()?
+
+It loops through the array and generates a table row for each book.
+
+4. Why use cache: "no-store"?
+
+It tells Next.js to fetch fresh data instead of reusing a cached response.
+
+5. Why is the page async?
+
+Because we need to wait for the API response before displaying the books.

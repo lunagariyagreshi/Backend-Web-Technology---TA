@@ -1,0 +1,46 @@
+
+# to create a new project : 
+=> npx @nestjs/cli new .
+- select npm
+- enter Yes
+- select CJS(CommonJS) [with Jest]
+
+# install dependency
+=> npm install
+npm install @nestjs/common
+
+# it creates a controller
+=> npx nest g controller [controller_name]
+
+# to run the project
+=> npm run start:dev
+
+# Generate a service
+=> npx nest generate service [service_name]
+            or
+   npx nest g s [service_name]
+
+# Generate a module
+=> nest generate module [module_name]
+            or
+    nest g mo [module_name]
+
+# Generate a resource
+=> nest generate resource [service_name]
+            or
+    nest g res student
+
+=> It will ask ue select below options : 
+-rest api
+-yes( for crud entry point)
+
+
+=> It will generate these files : 
+
+File                     |   Purpose
+student.controller.ts	 |   Handles HTTP requests
+student.service.ts	     |   Contains business logic
+student.module.ts	     |   Groups controller and service
+create-student.dto.ts	 |   Defines data required to create a student
+update-student.dto.ts	 |   Defines data required to update a student
+student.entity.ts	     |   Represents student data structure

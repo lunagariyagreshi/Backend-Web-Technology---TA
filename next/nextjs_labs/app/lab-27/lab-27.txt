@@ -1,0 +1,185 @@
+Step 1: Install Prisma
+
+Open your project terminal and run:
+npm install prisma@prev --save-dev
+npm install @prisma/client@7 @prisma/adapter-mariadb dotenv
+
+prisma: Prisma CLI, used to initialize Prisma and manage the database schema.
+@prisma/client: Used in application code to execute database queries
+
+Step 2: Initialize Prisma
+Run:
+npx prisma init
+or
+npx prisma init --datasource-provider mysql --output ../generated/prisma
+
+
+folder structure : 
+
+nextjs_labs/
+├── prisma/
+│   └── schema.prisma
+├── .env
+└── ...
+
+You may already have .env.local from previous practicals. Prisma's default initialization creates or uses a root .env file.
+
+Step 3: Configure MySQL connection
+Open the newly created .env file and add:
+DATABASE_URL="mysql://root:your_password@localhost:3306/nextjs_lab"
+
+Step 4: Configure Prisma schema
+Open:
+
+prisma/schema.prisma
+
+Replace its content with:
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+This configures Prisma to use MySQL.
+
+Step 5: Verify Prisma
+Run:
+npx prisma validate
+
+Step 4: Understand schema.prisma
+Open prisma/schema.prisma.
+
+It should contain:
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+
+
+Step 5:Understand prisma7.config.ts
+Open the root prisma7.config.ts:
+
+import "dotenv/config";
+import { defineConfig } from "prisma/config";
+
+export default defineConfig({
+  schema: "prisma/schema.prisma",
+  migrations: {
+    path: "prisma/migrations",
+  },
+  datasource: {
+    url: process.env.DATABASE_URL,
+  },
+});
+
+
+
+This file tells Prisma where your schema is and how to connect to MySQL.
+Step 6: Validate Prisma
+Run:
+npx prisma validate
+
+
+Then:
+npx prisma generate
+
+----------------------------------------------------------------------------------------------------------------------
+
+q2 : 
+
+Step 1: Connect Prisma to your existing database
+Since your User and Task tables already exist in MySQL, run:
+npx prisma db pull
+
+
+This reads your existing database tables and generates their models in prisma/schema.prisma.
+
+Then run:
+npx prisma generate
+
+Step 2: Understand Prisma CRUD methods
+Prisma provides methods to perform database operations without writing SQL queries manually.
+
+Assume we have these models:
+- User
+- Task
+
+1. findMany() – Get all records
+const tasks = await prisma.task.findMany();
+
+Equivalent SQL:
+SELECT * FROM Task;
+
+2. findUnique() – Get record by ID
+const task = await prisma.task.findUnique({
+  where: {
+    TaskID: 1,
+  },
+});
+
+Equivalent SQL:
+SELECT * FROM Task WHERE TaskID = 1;
+
+3. findFirst() – Get first matching record
+const task = await prisma.task.findFirst({
+  where: {
+    TaskTitle: "Learn Next.js",
+  },
+});
+
+4. contains – Search records
+const tasks = await prisma.task.findMany({
+  where: {
+    TaskTitle: {
+      contains: "Learn",
+    },
+  },
+});
+
+Equivalent SQL:
+SELECT * FROM Task
+WHERE TaskTitle LIKE '%Learn%';
+
+5. create() – Insert a record
+const task = await prisma.task.create({
+  data: {
+    TaskTitle: "Learn Prisma",
+    TaskDescription: "Understand Prisma ORM",
+    IsCompleted: false,
+    UserID: 1,
+  },
+});
+
+6. update() – Update a record
+const task = await prisma.task.update({
+  where: {
+    TaskID: 1,
+  },
+  data: {
+    IsCompleted: true,
+  },
+});
+
+7. delete() – Delete a record
+const task = await prisma.task.delete({
+  where: {
+    TaskID: 1,
+  },
+});
+
+
+8. include – Get related records
+const tasks = await prisma.task.findMany({
+  include: {
+    User: true,
+  },
+});
